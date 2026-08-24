@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureID - Part 1: Registration Journey</title>
+  <meta name="description" content="SecureID IAM Part 1: Registration Journey with Email OTP, SMS OTP, and Authenticator MFA onboarding.">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23183CE0'><path d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 6h2v2h-2V7zm0 4h2v6h-2v-6z'/></svg>">
+</head>
+<body>
+
+  <!-- Top Navigation & Viewport Switcher -->
+  <header class="top-nav">
+    <a href="#" class="brand-badge" onclick="window.App.showScreen('register_details')">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+        <circle cx="12" cy="10" r="2.5" fill="white"/>
+        <path d="M10.5 12h3l.5 4h-4z" fill="white"/>
+      </svg>
+      <span>SecureID <small style="font-size:0.7rem;background:#DBEAFE;color:#183CE0;padding:2px 6px;border-radius:4px;margin-left:4px;">Part 1</small></span>
+    </a>
+
+    <!-- Viewport Switcher -->
+    <div class="viewport-switch">
+      <button class="viewport-btn active" id="viewWebBtn">🖥️ Web View</button>
+      <button class="viewport-btn" id="viewMobileBtn">📱 Mobile View</button>
+    </div>
+
+    <!-- Developer Simulation Helper Toggle -->
+    <div class="top-actions">
+      <button class="dev-toggle-btn" id="devToggleBtn">⚡ Dev Console</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-container">
+    <div class="web-mode" id="appWrapper">
+      <div class="auth-card">
+        
+        <!-- Mobile Frame Notch & Status (Only in Mobile View) -->
+        <div class="mobile-notch"></div>
+        <div class="mobile-status-bar">
+          <span>9:41</span>
+          <span style="display:flex;gap:4px;align-items:center;">
+            <span>📶</span><span>🛜</span><span>🔋</span>
+          </span>
+        </div>
+
+        <!-- Top Header: Logo on Left, Stepper in Center (Exact Figma Match) -->
+        <div class="card-header-logo-stepper">
+          <div class="card-brand-logo">
+            <svg class="shield-icon-svg" viewBox="0 0 24 24">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+              <circle cx="12" cy="10" r="2.5" fill="white"/>
+              <path d="M10.5 12h3l.5 4h-4z" fill="white"/>
+            </svg>
+            <span class="brand-text">SecureID</span>
+          </div>
+
+          <!-- Stepper: 1 - 2 - 3 - 4 -->
+          <div class="stepper-container" id="regStepper">
+            <div class="stepper-item active" id="stepItem_1">
+              <div class="stepper-circle">1</div>
+            </div>
+            <div class="stepper-line" id="stepLine_1"></div>
+
+            <div class="stepper-item" id="stepItem_2">
+              <div class="stepper-circle">2</div>
+            </div>
+            <div class="stepper-line" id="stepLine_2"></div>
+
+            <div class="stepper-item" id="stepItem_3">
+              <div class="stepper-circle">3</div>
+            </div>
+            <div class="stepper-line" id="stepLine_3"></div>
+
+            <div class="stepper-item" id="stepItem_4">
+              <div class="stepper-circle">4</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= SCREEN 1: CREATE YOUR ACCOUNT ================= -->
+        <div class="auth-screen" id="screen_register_details">
+          <form id="registerForm">
+            <div class="register-split-grid">
+              
+              <!-- Left Column: Inputs -->
+              <div class="register-left-col">
+                <div class="screen-header-left">
+                  <h1 class="screen-title">Create your account</h1>
+                  <p class="screen-subtitle">Let's get you started</p>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Full Name</label>
+                  <input type="text" id="regFullName" class="form-input" placeholder="Priya Sharma" value="Priya Sharma" required>
+                  <div class="field-error" id="errFullName"></div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" id="regEmail" class="form-input" placeholder="priya.sharma@email.com" value="priya.sharma@email.com" required>
+                  <div class="field-error" id="errEmail"></div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Mobile Number</label>
+                  <div class="phone-input-row">
+                    <select id="regCountryCode" class="country-select">
+                      <option value="+91" selected>+91</option>
+                      <option value="+1">+1</option>
+                      <option value="+44">+44</option>
+                    </select>
+                    <input type="tel" id="regMobile" class="form-input" placeholder="98765 43210" value="98765 43210" required>
+                  </div>
+                  <div class="field-error" id="errMobile"></div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Password</label>
+                  <div class="input-container input-has-toggle">
+                    <input type="password" id="regPassword" class="form-input" placeholder="••••••••••••" value="Password@123" required>
+                    <button type="button" class="toggle-password-btn" data-target="regPassword">
+                      <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                    </button>
+                  </div>
+                  <div class="field-error" id="errPassword"></div>
+                </div>
+              </div>
+
+              <!-- Right Column: Password Must Contain Box & Checkbox -->
+              <div class="register-right-col">
+                <div class="password-criteria-box">
+                  <div class="criteria-title">Password must contain:</div>
+                  <ul class="criteria-list">
+                    <li class="criteria-item" id="req_length">
+                      <span class="criteria-check-circle"><svg viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg></span>
+                      <span>At least 8 characters</span>
+                    </li>
+                    <li class="criteria-item" id="req_upper">
+                      <span class="criteria-check-circle"><svg viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg></span>
+                      <span>1 uppercase letter</span>
+                    </li>
+                    <li class="criteria-item" id="req_number">
+                      <span class="criteria-check-circle"><svg viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg></span>
+                      <span>1 number</span>
+                    </li>
+                    <li class="criteria-item" id="req_special">
+                      <span class="criteria-check-circle"><svg viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg></span>
+                      <span>1 special character</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="form-checkbox-row">
+                  <label class="checkbox-label">
+                    <input type="checkbox" class="custom-checkbox" id="regTerms" checked required>
+                    <span>I agree to the <a href="#" class="link-btn">Terms &amp; Conditions</a> and <a href="#" class="link-btn">Privacy Policy</a></span>
+                  </label>
+                </div>
+                <div class="field-error" id="errTerms"></div>
+              </div>
+
+            </div>
+
+            <!-- Full Width Create Account Button -->
+            <button type="submit" class="btn-primary" id="btnCreateAccount">Create Account</button>
+
+            <div class="auth-footer">
+              <span>Already have an account? </span>
+              <a href="#" class="link-btn" onclick="alert('Part 1 implements the Registration Journey.');">Login</a>
+            </div>
+          </form>
+
+          <div class="auth-copyright">
+            &copy; 2024 SecureID. All rights reserved.
+          </div>
+        </div>
+
+        <!-- ================= SCREEN 2: 2. EMAIL VERIFICATION - OTP ================= -->
+        <div class="auth-screen web-centered-screen" id="screen_register_email_otp" style="display:none;">
+          <div class="screen-header">
+            <div class="screen-icon" id="regEmailIcon">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+              </svg>
+            </div>
+            <h2 class="screen-title">Verify your email</h2>
+            <p class="screen-subtitle">We have sent a 6-digit code to<br><strong id="regEmailDisplay">priya.sharma@email.com</strong></p>
+          </div>
+
+          <div class="otp-container">
+            <div class="otp-inputs" id="regEmailOtpContainer">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="one-time-code">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+            </div>
+
+            <div class="wrong-code-banner" id="regEmailWrongBanner" style="display:none;">
+              <div>Incorrect code. Please try again.</div>
+              <div>You have <span id="regEmailAttemptsLeft">2</span> attempts left.</div>
+            </div>
+
+            <div class="otp-timers" id="regEmailNormalTimers">
+              <div class="countdown-text" id="regEmailExpiryTimer">Code expires in <strong>02:45</strong></div>
+              <button type="button" class="link-btn resend-text" id="btnResendRegEmailOtp">Resend code (00:10)</button>
+            </div>
+
+            <div id="regEmailExpiredAction" style="display:none;width:100%;margin-top:16px;">
+              <p style="color:var(--error-main);font-size:0.85rem;font-weight:600;margin-bottom:12px;">This code has expired.</p>
+              <button type="button" class="btn-primary" id="btnResendExpiredEmailOtp">Resend New Code</button>
+            </div>
+          </div>
+
+          <div class="auth-footer" style="margin-top:20px;">
+            <a href="#" class="link-btn" onclick="DevDrawer.open(); return false;">Didn't receive the code?</a>
+          </div>
+
+          <div class="auth-copyright">
+            &copy; 2024 SecureID. All rights reserved.
+          </div>
+        </div>
+
+        <!-- ================= SCREEN 3: 3. MOBILE VERIFICATION - OTP ================= -->
+        <div class="auth-screen web-centered-screen" id="screen_register_sms_otp" style="display:none;">
+          <div class="screen-header">
+            <div class="screen-icon green" id="regSmsIcon">
+              <svg viewBox="0 0 24 24">
+                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+              </svg>
+            </div>
+            <h2 class="screen-title">Verify your mobile</h2>
+            <p class="screen-subtitle">We have sent a 6-digit code to<br><strong id="regMobileDisplay">+91 98765 43210</strong></p>
+          </div>
+
+          <div class="otp-container">
+            <div class="otp-inputs" id="regSmsOtpContainer">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="one-time-code">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+            </div>
+
+            <div class="wrong-code-banner" id="regSmsWrongBanner" style="display:none;">
+              <div>Incorrect code. Please try again.</div>
+              <div>You have <span id="regSmsAttemptsLeft">1</span> attempt left.</div>
+            </div>
+
+            <div class="otp-timers" id="regSmsNormalTimers">
+              <div class="countdown-text" id="regSmsExpiryTimer">Code expires in <strong>02:45</strong></div>
+              <button type="button" class="link-btn resend-text" id="btnResendRegSmsOtp">Resend code (00:10)</button>
+            </div>
+
+            <div id="regSmsMaxAttemptsAction" style="display:none;width:100%;margin-top:16px;">
+              <p style="color:var(--error-main);font-size:0.85rem;font-weight:600;margin-bottom:12px;">Maximum attempts reached. Please request a new code.</p>
+              <button type="button" class="btn-primary" id="btnResendMaxAttemptsSmsOtp">Resend New Code</button>
+            </div>
+          </div>
+
+          <div class="auth-footer" style="margin-top:20px;">
+            <span>Wrong number? </span>
+            <a href="#" class="link-btn" onclick="window.App.showScreen('register_details')">Change</a>
+          </div>
+
+          <div class="auth-copyright">
+            &copy; 2024 SecureID. All rights reserved.
+          </div>
+        </div>
+
+        <!-- ================= SCREEN 4: 4. SET UP MFA ================= -->
+        <div class="auth-screen web-centered-screen" id="screen_register_mfa_select" style="display:none;">
+          <div class="screen-header">
+            <div class="screen-icon">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+              </svg>
+            </div>
+            <h2 class="screen-title">Set up Multi-Factor Auth</h2>
+            <p class="screen-subtitle">Add an extra layer of security to protect your account.</p>
+          </div>
+
+          <div class="mfa-method-list">
+            <label class="mfa-method-card selected" onclick="document.querySelectorAll('.mfa-method-card').forEach(c=>c.classList.remove('selected')); this.classList.add('selected');">
+              <div class="mfa-icon-box">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+              </div>
+              <div class="mfa-details">
+                <div class="mfa-title">Authenticator App (Recommended)</div>
+                <div class="mfa-desc">Google Authenticator, Microsoft Auth, or Authy</div>
+              </div>
+              <input type="radio" name="regMfaOption" value="authenticator" class="mfa-radio" checked>
+            </label>
+
+            <label class="mfa-method-card" onclick="document.querySelectorAll('.mfa-method-card').forEach(c=>c.classList.remove('selected')); this.classList.add('selected');">
+              <div class="mfa-icon-box">
+                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+              </div>
+              <div class="mfa-details">
+                <div class="mfa-title">SMS Authentication</div>
+                <div class="mfa-desc">Receive codes on your mobile phone</div>
+              </div>
+              <input type="radio" name="regMfaOption" value="sms" class="mfa-radio">
+            </label>
+
+            <label class="mfa-method-card" onclick="document.querySelectorAll('.mfa-method-card').forEach(c=>c.classList.remove('selected')); this.classList.add('selected');">
+              <div class="mfa-icon-box">
+                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              </div>
+              <div class="mfa-details">
+                <div class="mfa-title">Email Authentication</div>
+                <div class="mfa-desc">Receive codes on your email address</div>
+              </div>
+              <input type="radio" name="regMfaOption" value="email" class="mfa-radio">
+            </label>
+          </div>
+
+          <button type="button" class="btn-primary" id="btnContinueRegMfaChoice">Continue</button>
+
+          <div class="auth-copyright">
+            &copy; 2024 SecureID. All rights reserved.
+          </div>
+        </div>
+
+        <!-- ================= SCREEN 5: 5. AUTHENTICATOR SETUP ================= -->
+        <div class="auth-screen web-centered-screen" id="screen_register_authenticator_qr" style="display:none;">
+          <div class="screen-header">
+            <h2 class="screen-title">Scan QR Code</h2>
+            <p class="screen-subtitle">Open your authenticator app and<br>scan this QR code</p>
+          </div>
+
+          <div class="qr-setup-card">
+            <div class="qr-frame">
+              <img id="qrCodeImage" src="" alt="Authenticator QR Code">
+            </div>
+            <div class="secret-key-box" id="secretKeyBox" style="display:none;">
+              <span id="authenticatorSecretKey">JBSWY3DPEHPK3PXP</span>
+              <button type="button" class="copy-key-btn" id="btnCopySecretKey">Copy Key</button>
+            </div>
+            <a href="#" class="link-btn" id="btnToggleSecretKey" style="font-size:0.82rem;">Can't scan? Enter setup key</a>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;max-width:320px;margin-left:auto;margin-right:auto;">
+            <button type="button" class="btn-secondary" onclick="window.App.showScreen('register_mfa_select')">Back</button>
+            <button type="button" class="btn-primary" onclick="window.App.showScreen('register_mfa_verify')">Continue</button>
+          </div>
+
+          <div class="auth-copyright">
+            &copy; 2024 SecureID. All rights reserved.
+          </div>
+        </div>
+
+        <!-- ================= SCREEN 6: MFA VERIFICATION ================= -->
+        <div class="auth-screen web-centered-screen" id="screen_register_mfa_verify" style="display:none;">
+          <div class="screen-header">
+            <div class="screen-icon" id="regMfaVerifyIcon">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 6h2v2h-2V7zm0 4h2v6h-2v-6z"/>
+              </svg>
+            </div>
+            <h2 class="screen-title">Enter the 6-digit code</h2>
+            <p class="screen-subtitle">Enter the code from your authenticator app</p>
+          </div>
+
+          <div class="otp-container">
+            <div class="otp-inputs" id="regAuthTotpContainer">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="one-time-code">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+            </div>
+
+            <div class="wrong-code-banner" id="regAuthWrongBanner" style="display:none;">
+              <div>Invalid code. Please try again.</div>
+            </div>
+
+            <div class="otp-timers">
+              <div class="countdown-text" id="totpExpiryTimer">Codes refresh every 30s in your app &bull; Next in <strong>00:30</strong></div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;max-width:320px;margin-left:auto;margin-right:auto;">
+            <button type="button" class="btn-secondary" onclick="window.App.showScreen('register_authenticator_qr')">Back</button>
+            <button type="button" class="btn-primary" onclick="window.App.handleVerifyRegisterAuthenticator(window.App.regAuthTotp.getValue())">Verify &amp; Continue</button>
+          </div>
+
+          <div class="auth-footer" style="margin-top:16px;">
+            <a href="#" class="link-btn" onclick="alert('You can copy the secret key from previous step or use the Dev Console.');">Can't access your app?</a>
+          </div>
+
+          <div class="auth-copyright">
+            &copy; 2024 SecureID. All rights reserved.
+          </div>
+        </div>
+
+        <!-- ================= SCREEN 7: 7. REGISTRATION SUCCESS ================= -->
+        <div class="auth-screen web-centered-screen" id="screen_register_success" style="display:none;">
+          <div class="screen-header">
+            <div class="screen-icon success-circle">
+              <svg viewBox="0 0 24 24">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+              </svg>
+            </div>
+            <h2 class="screen-title">Account created!</h2>
+            <p class="screen-subtitle">Your account has been created<br>successfully and MFA is enabled.</p>
+          </div>
+
+          <ul class="success-checklist">
+            <li class="success-item">
+              <span class="success-item-icon"><svg viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg></span>
+              <span>Email verified</span>
+            </li>
+            <li class="success-item">
+              <span class="success-item-icon"><svg viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg></span>
+              <span>Mobile verified</span>
+            </li>
+            <li class="success-item">
+              <span class="success-item-icon"><svg viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg></span>
+              <span>MFA enabled</span>
+            </li>
+          </ul>
+
+          <div style="max-width:320px;margin:0 auto;">
+            <button type="button" class="btn-primary" onclick="alert('Part 1 Registration Completed!');">Continue to Login</button>
+          </div>
+
+          <div class="auth-copyright">
+            &copy; 2024 SecureID. All rights reserved.
+          </div>
+        </div>
+
+      </div> <!-- auth-card -->
+    </div> <!-- appWrapper -->
+  </main>
+
+  <!-- Live Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Developer Simulation Drawer -->
+  <div class="dev-drawer" id="devDrawer">
+    <div class="dev-drawer-header">
+      <div class="dev-drawer-title">
+        <span>⚡ Developer Simulation Console (Live OTP &amp; IAM Logs)</span>
+      </div>
+      <button class="dev-drawer-close" id="devDrawerClose">&times;</button>
+    </div>
+    <div class="dev-drawer-content" id="devDrawerContent">
+      <p style="color:#94A3B8;font-size:0.82rem;">Listening for simulated SMS and Email OTP dispatches...</p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/otpInput.js"></script>
+  <script src="/js/devDrawer.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
